@@ -17,24 +17,24 @@ import { drawApnaGharStageCanvas } from "./apnaGharStageTextures";
 function createKeyboardTexture(): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 420;
+  canvas.width = 2048;
+  canvas.height = 840;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  ctx.fillStyle = "#0D1524";
+  ctx.fillStyle = "#080F1C";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   const rows = [14, 14, 13, 12, 7];
-  const rowHeight = 64;
-  const startY = 24;
+  const rowHeight = 132;
+  const startY = 48;
 
   rows.forEach((cols, rIdx) => {
-    const padX = 26;
+    const padX = 48;
     const availW = canvas.width - padX * 2;
-    const gap = 10;
+    const gap = 18;
     const keyW = (availW - gap * (cols - 1)) / cols;
-    const y = startY + rIdx * (rowHeight + 11);
+    const y = startY + rIdx * (rowHeight + 22);
 
     for (let c = 0; c < cols; c++) {
       let w = keyW;
@@ -47,32 +47,33 @@ function createKeyboardTexture(): THREE.CanvasTexture | null {
         if (x + w > canvas.width - padX) continue;
       }
 
-      ctx.fillStyle = "#17253B";
+      ctx.fillStyle = "#142136";
       ctx.beginPath();
-      ctx.roundRect(x, y, w, rowHeight, 9);
+      ctx.roundRect(x, y, w, rowHeight, 16);
       ctx.fill();
 
       ctx.strokeStyle =
         rIdx === 0 || (rIdx === 4 && c === 3)
-          ? "rgba(245, 185, 35, 0.35)"
-          : "rgba(57, 139, 255, 0.22)";
-      ctx.lineWidth = 2;
+          ? "rgba(245, 185, 35, 0.55)"
+          : "rgba(57, 139, 255, 0.36)";
+      ctx.lineWidth = 3;
       ctx.stroke();
     }
   });
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
   tex.needsUpdate = true;
   return tex;
 }
 
 const STAGE_ANGLES: { rotY: number; rotX: number }[] = [
-  { rotY: 0.14, rotX: 0.02 },
-  { rotY: -0.14, rotX: 0.03 },
-  { rotY: 0.1, rotX: 0.01 },
-  { rotY: -0.12, rotX: 0.04 },
-  { rotY: 0.12, rotX: 0.02 },
+  { rotY: 0.1, rotX: 0.02 },
+  { rotY: -0.1, rotX: 0.02 },
+  { rotY: 0.08, rotX: 0.01 },
+  { rotY: -0.09, rotX: 0.03 },
+  { rotY: 0.09, rotX: 0.02 },
   { rotY: 0.0, rotX: 0.01 },
 ];
 
@@ -84,13 +85,21 @@ function LaptopMesh({
   resetSignal: number;
 }) {
   const { activeStageIndex, effectivePaused } = useWorldState();
-  const { invalidate } = useThree();
+  const { gl, invalidate } = useThree();
   const laptopRef = useRef<THREE.Group>(null);
   const controlsRef = useRef<OrbitControlsImpl>(null);
-  const screenLightRef = useRef<THREE.PointLight>(null);
 
   const [photoTexture, setPhotoTexture] = useState<THREE.Texture | null>(null);
-  const keyboardTex = useMemo(() => createKeyboardTexture(), []);
+  const maxAnisotropy = useMemo(
+    () => Math.min(16, gl.capabilities.getMaxAnisotropy()),
+    [gl]
+  );
+
+  const keyboardTex = useMemo(() => {
+    const tex = createKeyboardTexture();
+    if (tex) tex.anisotropy = maxAnisotropy;
+    return tex;
+  }, [maxAnisotropy]);
 
   const screenCanvas = useMemo(() => {
     if (typeof document === "undefined") return null;
@@ -102,10 +111,12 @@ function LaptopMesh({
     drawApnaGharStageCanvas(screenCanvas, 0);
     const tex = new THREE.CanvasTexture(screenCanvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = maxAnisotropy;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
     tex.needsUpdate = true;
     return tex;
-  }, [screenCanvas]);
+  }, [screenCanvas, maxAnisotropy]);
 
   useEffect(() => {
     if (!screenCanvas || !stageTexture) return;
@@ -132,7 +143,9 @@ function LaptopMesh({
           return;
         }
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = 4;
+        tex.anisotropy = maxAnisotropy;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
         loadedTex = tex;
         setPhotoTexture(tex);
         invalidate();
@@ -147,7 +160,7 @@ function LaptopMesh({
       active = false;
       loadedTex?.dispose();
     };
-  }, [desktopScreenshotSrc, invalidate]);
+  }, [desktopScreenshotSrc, maxAnisotropy, invalidate]);
 
   useEffect(() => {
     if (resetSignal > 0 && controlsRef.current) {
@@ -174,7 +187,7 @@ function LaptopMesh({
     if (laptopRef.current) {
       const floatY = effectivePaused
         ? 0
-        : Math.sin(state.clock.elapsedTime * 1.1) * 0.03;
+        : Math.sin(state.clock.elapsedTime * 1.05) * 0.025;
 
       laptopRef.current.position.y = THREE.MathUtils.lerp(
         laptopRef.current.position.y,
@@ -192,95 +205,80 @@ function LaptopMesh({
         4.5 * dt
       );
     }
-
-    if (screenLightRef.current) {
-      const isGoldStage =
-        activeStageIndex === 0 || activeStageIndex === 2 || activeStageIndex === 5;
-      screenLightRef.current.color.lerp(
-        new THREE.Color(isGoldStage ? "#F5B923" : "#398BFF"),
-        4 * dt
-      );
-    }
   });
 
   return (
     <>
       <OrbitControls
         ref={controlsRef}
-        target={[0, 0.05, -0.15]}
+        target={[0, 0.06, -0.2]}
         enableZoom={false}
         enablePan={false}
-        minPolarAngle={Math.PI / 2.7}
-        maxPolarAngle={Math.PI / 1.88}
+        minPolarAngle={Math.PI / 2.6}
+        maxPolarAngle={Math.PI / 1.9}
         minAzimuthAngle={-0.55}
         maxAzimuthAngle={0.55}
         onChange={() => invalidate()}
       />
 
-      {/* Screen-focused single 3D laptop centered cleanly inside frame */}
-      <group ref={laptopRef} position={[0, -0.96, 0]}>
-        <pointLight
-          ref={screenLightRef}
-          position={[0, 1.1, 0.4]}
-          intensity={0.85}
-          distance={4}
-          color="#398BFF"
-        />
-
-        {/* Slim Compact Base Deck */}
-        <RoundedBox args={[3.48, 0.09, 1.85]} radius={0.04} smoothness={4} position={[0, 0, 0.34]}>
-          <meshStandardMaterial color="#1C2A3E" metalness={0.82} roughness={0.24} />
+      <group ref={laptopRef} position={[0, -0.94, 0]} scale={0.96}>
+        {/* Anodized Matte-Metal Base (no harsh glare) */}
+        <RoundedBox args={[3.5, 0.09, 1.84]} radius={0.04} smoothness={4} position={[0, 0, 0.34]}>
+          <meshStandardMaterial color="#18253A" metalness={0.45} roughness={0.52} />
         </RoundedBox>
 
-        <RoundedBox args={[3.5, 0.025, 1.87]} radius={0.02} smoothness={2} position={[0, -0.02, 0.34]}>
-          <meshStandardMaterial color="#8A9BB5" metalness={0.85} roughness={0.22} />
+        <RoundedBox args={[3.52, 0.025, 1.86]} radius={0.02} smoothness={2} position={[0, -0.025, 0.34]}>
+          <meshStandardMaterial color="#6D809E" metalness={0.65} roughness={0.35} />
         </RoundedBox>
 
-        {/* Backlit Keyboard Deck */}
+        {/* Matte High-Res Backlit Keyboard Deck */}
         <mesh position={[0, 0.048, 0.08]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[2.95, 1.0]} />
+          <planeGeometry args={[2.98, 1.02]} />
           {keyboardTex ? (
             <meshStandardMaterial
               map={keyboardTex}
               emissive="#398BFF"
               emissiveMap={keyboardTex}
-              emissiveIntensity={0.2}
-              roughness={0.45}
-              metalness={0.3}
+              emissiveIntensity={0.14}
+              roughness={0.9}
+              metalness={0.05}
             />
           ) : (
-            <meshStandardMaterial color="#0D1524" />
+            <meshStandardMaterial color="#0D1524" roughness={0.9} />
           )}
         </mesh>
 
-        {/* Compact Trackpad */}
+        {/* Matte Precision Trackpad (non-glare) */}
         <RoundedBox args={[1.05, 0.012, 0.48]} radius={0.02} smoothness={2} position={[0, 0.048, 0.92]}>
-          <meshPhysicalMaterial color="#17243A" metalness={0.45} roughness={0.18} clearcoat={1} />
+          <meshStandardMaterial color="#101B2D" metalness={0.15} roughness={0.65} />
         </RoundedBox>
 
-        {/* Metallic Gold Precision Hinge */}
-        <RoundedBox args={[2.25, 0.065, 0.1]} radius={0.025} smoothness={3} position={[0, 0.055, -0.53]}>
-          <meshStandardMaterial color="#F5B923" metalness={0.86} roughness={0.2} />
+        {/* Brushed Gold Precision Hinge */}
+        <RoundedBox args={[2.25, 0.06, 0.1]} radius={0.025} smoothness={3} position={[0, 0.055, -0.53]}>
+          <meshStandardMaterial color="#F5B923" metalness={0.78} roughness={0.28} />
         </RoundedBox>
 
-        {/* Prominent Screen Lid Facing Viewer */}
-        <group position={[0, 0.075, -0.55]} rotation={[-0.12, 0, 0]}>
-          <RoundedBox args={[3.48, 2.18, 0.07]} radius={0.038} smoothness={4} position={[0, 1.09, -0.035]}>
-            <meshStandardMaterial color="#111C2D" metalness={0.78} roughness={0.24} />
+        {/* Display Lid (clean Z-separation preventing edge shimmer) */}
+        <group position={[0, 0.08, -0.55]} rotation={[-0.1, 0, 0]}>
+          {/* Outer Navy-Charcoal Lid */}
+          <RoundedBox args={[3.5, 2.2, 0.07]} radius={0.038} smoothness={4} position={[0, 1.1, -0.05]}>
+            <meshStandardMaterial color="#111C2D" metalness={0.62} roughness={0.32} />
           </RoundedBox>
 
-          <RoundedBox args={[3.5, 2.2, 0.02]} radius={0.03} smoothness={2} position={[0, 1.09, -0.052]}>
-            <meshStandardMaterial color="#F5B923" metalness={0.82} roughness={0.24} />
+          {/* Subtle Gold Outer Trim Behind Lid */}
+          <RoundedBox args={[3.52, 2.22, 0.02]} radius={0.03} smoothness={2} position={[0, 1.1, -0.08]}>
+            <meshStandardMaterial color="#F5B923" metalness={0.78} roughness={0.26} />
           </RoundedBox>
 
-          <mesh position={[0, 1.09, 0.002]}>
-            <planeGeometry args={[3.36, 2.06]} />
-            <meshStandardMaterial color="#050A14" roughness={0.15} metalness={0.2} />
+          {/* Obsidian Glass Bezel */}
+          <mesh position={[0, 1.1, -0.008]}>
+            <planeGeometry args={[3.38, 2.08]} />
+            <meshStandardMaterial color="#060B14" roughness={0.22} metalness={0.1} />
           </mesh>
 
-          {/* High-Res Screen Display */}
-          <mesh position={[0, 1.09, 0.006]}>
-            <planeGeometry args={[3.26, 1.98]} />
+          {/* Razor-Sharp 2K 16:10 Screen Display */}
+          <mesh position={[0, 1.1, 0.006]}>
+            <planeGeometry args={[3.28, 2.0]} />
             {activeScreenTexture ? (
               <meshBasicMaterial map={activeScreenTexture} toneMapped={false} />
             ) : (
@@ -288,17 +286,18 @@ function LaptopMesh({
             )}
           </mesh>
 
-          <mesh position={[0, 2.13, 0.006]}>
-            <circleGeometry args={[0.018, 14]} />
-            <meshStandardMaterial color="#398BFF" emissive="#398BFF" emissiveIntensity={1.2} />
+          {/* Webcam Indicator */}
+          <mesh position={[0, 2.16, 0.004]}>
+            <circleGeometry args={[0.016, 14]} />
+            <meshStandardMaterial color="#398BFF" emissive="#398BFF" emissiveIntensity={1.1} />
           </mesh>
         </group>
       </group>
 
       <ContactShadows
         position={[0, -1.08, 0.2]}
-        opacity={0.45}
-        scale={7.5}
+        opacity={0.4}
+        scale={7.2}
         blur={2.2}
         far={2.8}
         color="#040811"
@@ -310,14 +309,14 @@ function LaptopMesh({
 function LaptopStudioLighting() {
   return (
     <>
-      <ambientLight intensity={0.6} color="#e2ecfb" />
-      <directionalLight position={[4, 6, 6]} intensity={1.35} color="#fff7e6" />
-      <directionalLight position={[-5, 3, 4]} intensity={0.85} color="#398BFF" />
+      <ambientLight intensity={0.55} color="#e2ecfb" />
+      <directionalLight position={[4, 6, 5]} intensity={0.95} color="#fff7e6" />
+      <directionalLight position={[-5, 3, 4]} intensity={0.65} color="#398BFF" />
       <Environment resolution={256} frames={1}>
         <group rotation={[-Math.PI / 3, 0, 1]}>
           <Lightformer
             form="rect"
-            intensity={2.2}
+            intensity={1.6}
             color="#ffffff"
             rotation-x={Math.PI / 2}
             position={[0, 5, -1]}
@@ -325,7 +324,7 @@ function LaptopStudioLighting() {
           />
           <Lightformer
             form="rect"
-            intensity={1.5}
+            intensity={1.1}
             color="#398BFF"
             rotation-y={Math.PI / 2}
             position={[-6, 1, 1]}
@@ -333,7 +332,7 @@ function LaptopStudioLighting() {
           />
           <Lightformer
             form="rect"
-            intensity={1.7}
+            intensity={1.1}
             color="#F5B923"
             rotation-y={-Math.PI / 2}
             position={[6, 2, 1]}
@@ -376,7 +375,11 @@ export function ApnaGharLaptopStage({
   }, []);
 
   if (!mounted || webGLSupported === false) {
-    return <div ref={containerRef} className="h-full w-full">{fallback}</div>;
+    return (
+      <div ref={containerRef} className="h-full w-full">
+        {fallback}
+      </div>
+    );
   }
 
   return (
@@ -386,9 +389,9 @@ export function ApnaGharLaptopStage({
       className="h-full w-full cursor-grab active:cursor-grabbing"
     >
       <Canvas
-        dpr={[1, 1.75]}
+        dpr={[1, 2]}
         frameloop={isVisible && !effectivePaused ? "always" : "demand"}
-        camera={{ position: [0, 0.25, 5.75], fov: 33, near: 0.1, far: 40 }}
+        camera={{ position: [0, 0.22, 5.45], fov: 34.5, near: 0.1, far: 40 }}
         gl={{
           antialias: true,
           alpha: true,

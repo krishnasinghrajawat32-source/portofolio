@@ -13,230 +13,269 @@ function roundRect(
   ctx.closePath();
 }
 
-function drawAppNavbar(ctx: CanvasRenderingContext2D, w: number, activeLabel: string) {
-  ctx.fillStyle = "#F5F5F5";
-  ctx.fillRect(0, 0, w, 86);
-  ctx.fillStyle = "#DCE2EC";
-  ctx.fillRect(0, 85, w, 1.5);
+function drawWrappedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  lineHeight: number
+) {
+  const words = text.split(" ");
+  let line = "";
+  let currY = y;
 
-  // Apna Ghar House Roof Icon
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, currY);
+      line = word;
+      currY += lineHeight;
+    } else {
+      line = test;
+    }
+  }
+  if (line) {
+    ctx.fillText(line, x, currY);
+  }
+}
+
+function drawAppNavbar(ctx: CanvasRenderingContext2D, w: number, activeBadge: string) {
+  ctx.fillStyle = "#F5F5F5";
+  ctx.fillRect(0, 0, w, 118);
+  ctx.fillStyle = "#D5DCE7";
+  ctx.fillRect(0, 116, w, 2);
+
+  // Brand emblem
   ctx.fillStyle = "#080F1C";
-  roundRect(ctx, 56, 19, 48, 48, 11);
+  roundRect(ctx, 72, 24, 68, 68, 16);
   ctx.fill();
 
   ctx.strokeStyle = "#F5F5F5";
-  ctx.lineWidth = 3.2;
+  ctx.lineWidth = 4.5;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   ctx.beginPath();
-  ctx.moveTo(66, 42);
-  ctx.lineTo(80, 29);
-  ctx.lineTo(94, 42);
+  ctx.moveTo(86, 60);
+  ctx.lineTo(106, 40);
+  ctx.lineTo(126, 60);
   ctx.stroke();
 
   ctx.strokeStyle = "#F5B923";
-  ctx.lineWidth = 2.8;
+  ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(71, 47);
-  ctx.lineTo(80, 38);
-  ctx.lineTo(89, 47);
+  ctx.moveTo(94, 68);
+  ctx.lineTo(106, 54);
+  ctx.lineTo(118, 68);
   ctx.stroke();
 
   ctx.fillStyle = "#080F1C";
-  ctx.font = "800 26px system-ui, sans-serif";
-  ctx.fillText("Apna Ghar", 118, 52);
+  ctx.font = "800 40px system-ui, sans-serif";
+  ctx.fillText("Apna Ghar", 160, 72);
 
-  // Navbar items matching actual platform
-  ctx.fillStyle = "#334155";
-  ctx.font = "600 18px system-ui, sans-serif";
-  ctx.fillText("Find Stays", 940, 50);
-  ctx.fillText("Mess Plans", 1072, 50);
-  ctx.fillText("Trust Passport", 1210, 50);
+  // Crisp nav labels
+  ctx.fillStyle = "#243654";
+  ctx.font = "700 28px system-ui, sans-serif";
+  ctx.fillText("Find Stays", 1130, 68);
+  ctx.fillText("Mess Plans", 1320, 68);
+  ctx.fillText("Trust", 1525, 68);
 
+  // Active Pill
   ctx.fillStyle = "#F5B923";
-  roundRect(ctx, 1375, 22, 170, 42, 21);
+  roundRect(ctx, 1650, 28, 326, 60, 30);
   ctx.fill();
   ctx.fillStyle = "#080F1C";
-  ctx.font = "700 15px monospace";
-  ctx.fillText(activeLabel, 1398, 48);
+  ctx.font = "800 24px monospace";
+  ctx.fillText(activeBadge, 1685, 67);
 }
 
 function drawStage1Intro(ctx: CanvasRenderingContext2D, w: number, h: number) {
   drawAppNavbar(ctx, w, "HAR SHEHAR");
 
-  // Main Hero Banner matching Apna Ghar
-  const grad = ctx.createRadialGradient(w * 0.78, h * 0.35, 30, w * 0.78, h * 0.35, 680);
-  grad.addColorStop(0, "rgba(57, 139, 255, 0.25)");
-  grad.addColorStop(0.5, "rgba(245, 185, 35, 0.12)");
+  const grad = ctx.createRadialGradient(w * 0.78, h * 0.36, 40, w * 0.78, h * 0.36, 860);
+  grad.addColorStop(0, "rgba(57, 139, 255, 0.28)");
+  grad.addColorStop(0.55, "rgba(245, 185, 35, 0.14)");
   grad.addColorStop(1, "rgba(8, 15, 28, 0)");
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 86, w, h - 86);
+  ctx.fillRect(0, 118, w, h - 118);
 
-  ctx.fillStyle = "rgba(245, 185, 35, 0.14)";
-  roundRect(ctx, 72, 146, 360, 40, 20);
+  // Stage Pill
+  ctx.fillStyle = "rgba(245, 185, 35, 0.18)";
+  roundRect(ctx, 84, 178, 590, 52, 26);
   ctx.fill();
-  ctx.strokeStyle = "rgba(245, 185, 35, 0.55)";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.fillStyle = "#F5B923";
-  ctx.font = "700 15px monospace";
-  ctx.fillText("STAGE 01 • PROJECT INTRODUCTION", 94, 172);
-
-  ctx.fillStyle = "#F5F5F5";
-  ctx.font = "800 68px system-ui, sans-serif";
-  ctx.fillText("Har Shehar", 72, 272);
-  ctx.fillStyle = "#F5B923";
-  ctx.fillText("Apna Ghar.", 72, 352);
-
-  ctx.fillStyle = "#B7C1CF";
-  ctx.font = "400 24px system-ui, sans-serif";
-  ctx.fillText("Find Your Stay. Find Your Food. Feel at Home in a New City.", 72, 412);
-
-  // Search bar
-  ctx.fillStyle = "#F5F5F5";
-  roundRect(ctx, 72, 466, 860, 78, 16);
-  ctx.fill();
-  ctx.fillStyle = "#475569";
-  ctx.font = "500 21px system-ui, sans-serif";
-  ctx.fillText("Search PG, Hostels, Rooms, Flats or Nearby Mess...", 108, 513);
-
-  ctx.fillStyle = "#F5B923";
-  roundRect(ctx, 756, 478, 162, 54, 12);
-  ctx.fill();
-  ctx.fillStyle = "#080F1C";
-  ctx.font = "800 19px system-ui, sans-serif";
-  ctx.fillText("Explore", 802, 512);
-
-  // Right preview panel
-  ctx.fillStyle = "#111C2D";
-  roundRect(ctx, 1004, 146, 520, 400, 24);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(57, 139, 255, 0.45)";
+  ctx.strokeStyle = "#F5B923";
   ctx.lineWidth = 2;
   ctx.stroke();
+  ctx.fillStyle = "#F5B923";
+  ctx.font = "800 24px monospace";
+  ctx.fillText("STAGE 01 • PROJECT INTRODUCTION", 116, 212);
 
-  ctx.fillStyle = "#398BFF";
-  ctx.font = "700 15px monospace";
-  ctx.fillText("DEPLOYED PLATFORM", 1044, 198);
+  // Bold Main Display Headline
   ctx.fillStyle = "#F5F5F5";
-  ctx.font = "700 32px system-ui, sans-serif";
-  ctx.fillText("Student Discovery Hub", 1044, 246);
+  ctx.font = "800 98px system-ui, sans-serif";
+  ctx.fillText("Har Shehar", 84, 344);
+  ctx.fillStyle = "#F5B923";
+  ctx.fillText("Apna Ghar.", 84, 452);
 
-  const pills = ["PGs & Hostels", "Rooms & Flats", "Nearby Mess", "Trust Passport"];
-  pills.forEach((p, idx) => {
-    const py = 286 + idx * 58;
+  ctx.fillStyle = "#E2E8F0";
+  ctx.font = "500 34px system-ui, sans-serif";
+  ctx.fillText("Student Accommodation & Nearby Mess Discovery.", 84, 526);
+
+  // Crisp Search Input Bar
+  ctx.fillStyle = "#F5F5F5";
+  roundRect(ctx, 84, 590, 1120, 106, 22);
+  ctx.fill();
+  ctx.fillStyle = "#334155";
+  ctx.font = "600 30px system-ui, sans-serif";
+  ctx.fillText("Search PG, Hostels, Rooms, Flats or Mess...", 124, 654);
+
+  ctx.fillStyle = "#F5B923";
+  roundRect(ctx, 976, 606, 210, 74, 16);
+  ctx.fill();
+  ctx.fillStyle = "#080F1C";
+  ctx.font = "800 28px system-ui, sans-serif";
+  ctx.fillText("Explore", 1030, 654);
+
+  // Right Discovery Hub Card
+  ctx.fillStyle = "#111C2D";
+  roundRect(ctx, 1272, 178, 692, 518, 30);
+  ctx.fill();
+  ctx.strokeStyle = "#398BFF";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.fillStyle = "#7EB6FF";
+  ctx.font = "800 24px monospace";
+  ctx.fillText("LIVE DEPLOYMENT", 1320, 240);
+
+  ctx.fillStyle = "#F5F5F5";
+  ctx.font = "800 42px system-ui, sans-serif";
+  ctx.fillText("Student Platform", 1320, 300);
+
+  const items = ["PGs & Hostels", "Rooms & Flats", "Nearby Mess", "Trust Passport"];
+  items.forEach((label, idx) => {
+    const iy = 344 + idx * 82;
     ctx.fillStyle = "#172B46";
-    roundRect(ctx, 1044, py, 440, 44, 12);
+    roundRect(ctx, 1320, iy, 596, 66, 16);
     ctx.fill();
     ctx.fillStyle = "#F5B923";
     ctx.beginPath();
-    ctx.arc(1070, py + 22, 6, 0, Math.PI * 2);
+    ctx.arc(1358, iy + 33, 9, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#F5F5F5";
-    ctx.font = "600 18px system-ui, sans-serif";
-    ctx.fillText(p, 1092, py + 28);
+    ctx.font = "700 29px system-ui, sans-serif";
+    ctx.fillText(label, 1390, iy + 43);
   });
 
-  // Bottom bar
+  // Bottom Tech Strip
   ctx.fillStyle = "#111C2D";
-  roundRect(ctx, 72, 608, 1452, 290, 24);
+  roundRect(ctx, 84, 756, 1880, 444, 30);
   ctx.fill();
-  ctx.strokeStyle = "rgba(245, 185, 35, 0.3)";
+  ctx.strokeStyle = "rgba(245, 185, 35, 0.45)";
+  ctx.lineWidth = 2;
   ctx.stroke();
 
   ctx.fillStyle = "#F5B923";
-  ctx.font = "700 17px monospace";
-  ctx.fillText("PLATFORM OVERVIEW", 112, 662);
+  ctx.font = "800 26px monospace";
+  ctx.fillText("PLATFORM OVERVIEW", 136, 826);
+
   ctx.fillStyle = "#F5F5F5";
-  ctx.font = "600 25px system-ui, sans-serif";
+  ctx.font = "700 38px system-ui, sans-serif";
   ctx.fillText(
-    "Connecting relocating students with verified stays, mess meals & direct visits.",
-    112,
-    714
+    "Connecting relocating students with verified stays, mess meals & visits.",
+    136,
+    892
   );
 
-  const badges = ["Next.js", "NestJS", "MongoDB", "Redis", "Node.js", "REST APIs"];
-  badges.forEach((b, idx) => {
-    const bx = 112 + idx * 218;
+  const stack = ["Next.js", "NestJS", "MongoDB", "Redis", "Node.js", "REST APIs"];
+  stack.forEach((tech, idx) => {
+    const sx = 136 + idx * 296;
     ctx.fillStyle = "#172B46";
-    roundRect(ctx, bx, 770, 198, 56, 14);
+    roundRect(ctx, sx, 964, 272, 92, 18);
     ctx.fill();
+    ctx.strokeStyle = "rgba(57, 139, 255, 0.45)";
+    ctx.stroke();
     ctx.fillStyle = "#F5F5F5";
-    ctx.font = "700 18px monospace";
-    ctx.fillText(b, bx + 28, 804);
+    ctx.font = "800 30px monospace";
+    ctx.fillText(tech, sx + 42, 1022);
   });
+
+  ctx.fillStyle = "#B7C1CF";
+  ctx.font = "600 26px monospace";
+  ctx.fillText("Live URL: https://apna-ghar-xgqu.vercel.app", 136, 1138);
 }
 
 function drawStage2ProblemSolution(ctx: CanvasRenderingContext2D, w: number) {
   drawAppNavbar(ctx, w, "WHY APNA GHAR");
 
-  ctx.fillStyle = "#398BFF";
-  ctx.font = "700 16px monospace";
-  ctx.fillText("STAGE 02 • PROBLEM & SOLUTION", 72, 154);
-  ctx.fillStyle = "#F5F5F5";
-  ctx.font = "800 46px system-ui, sans-serif";
-  ctx.fillText("Solving Student Relocation Friction", 72, 214);
+  ctx.fillStyle = "#7EB6FF";
+  ctx.font = "800 26px monospace";
+  ctx.fillText("STAGE 02 • PROBLEM & SOLUTION", 84, 198);
 
-  // Left Card: The Student Problems
+  ctx.fillStyle = "#F5F5F5";
+  ctx.font = "800 62px system-ui, sans-serif";
+  ctx.fillText("Solving Student Relocation Friction", 84, 278);
+
+  // Left: Challenges
   ctx.fillStyle = "#111C2D";
-  roundRect(ctx, 72, 268, 700, 636, 26);
+  roundRect(ctx, 84, 336, 908, 864, 32);
   ctx.fill();
-  ctx.strokeStyle = "rgba(57, 139, 255, 0.4)";
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#398BFF";
+  ctx.lineWidth = 2.5;
   ctx.stroke();
 
   ctx.fillStyle = "#7EB6FF";
-  ctx.font = "700 18px monospace";
-  ctx.fillText("CHALLENGES STUDENTS FACE", 114, 326);
+  ctx.font = "800 28px monospace";
+  ctx.fillText("STUDENT CHALLENGES", 136, 412);
 
   const problems = [
-    ["Unverified Listings", "Hard to trust room photos & amenities remotely"],
-    ["Fragmented Brokers", "Scattered PG & hostel details across cities"],
-    ["Mess & Food Gaps", "No combined view of nearby student meal services"],
-    ["Booking Uncertainty", "Risk of double-booked beds during visit trips"],
+    ["Unverified Listings", "Hard to verify room photos & details remotely"],
+    ["Fragmented Brokers", "Scattered PG & hostel information across cities"],
+    ["Mess Discovery Gap", "No unified view of nearby student meal options"],
+    ["Booking Conflicts", "Risk of double-booked beds during visit trips"],
   ];
-  problems.forEach(([title, sub], i) => {
-    const py = 374 + i * 124;
+  problems.forEach(([title, desc], i) => {
+    const py = 468 + i * 172;
     ctx.fillStyle = "#172B46";
-    roundRect(ctx, 114, py, 616, 102, 16);
+    roundRect(ctx, 136, py, 804, 142, 20);
     ctx.fill();
     ctx.fillStyle = "#F5F5F5";
-    ctx.font = "700 22px system-ui, sans-serif";
-    ctx.fillText(title, 142, py + 42);
-    ctx.fillStyle = "#B7C1CF";
-    ctx.font = "400 18px system-ui, sans-serif";
-    ctx.fillText(sub, 142, py + 76);
+    ctx.font = "800 33px system-ui, sans-serif";
+    ctx.fillText(title, 174, py + 58);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "500 26px system-ui, sans-serif";
+    ctx.fillText(desc, 174, py + 106);
   });
 
-  // Right Card: Apna Ghar Solution (Warm off-white contrast)
+  // Right: Warm Contrast Solution Panel
   ctx.fillStyle = "#F5F5F5";
-  roundRect(ctx, 828, 268, 700, 636, 26);
+  roundRect(ctx, 1056, 336, 908, 864, 32);
   ctx.fill();
 
   ctx.fillStyle = "#9E6E04";
-  ctx.font = "700 18px monospace";
-  ctx.fillText("THE APNA GHAR SOLUTION", 870, 326);
+  ctx.font = "800 28px monospace";
+  ctx.fillText("APNA GHAR SOLUTION", 1108, 412);
 
   const solutions = [
-    ["Trust Passport", "Verification workflows & AI-assisted photo checks"],
-    ["Unified Discovery", "PGs, hostels, rooms & flats filtered in one flow"],
-    ["Nearby Mess Discovery", "Discover local mess & meal options beside stays"],
-    ["Redis Bed Holds", "Temporary bed reservations & scheduled property visits"],
+    ["Trust Passport", "Verification checks & AI photo authenticity"],
+    ["Stay Discovery", "PGs, hostels, rooms & flats in one search"],
+    ["Nearby Mess Plans", "Local student mess & tiffin options nearby"],
+    ["Redis Bed Holds", "Temporary room holds & scheduled visits"],
   ];
-  solutions.forEach(([title, sub], i) => {
-    const py = 374 + i * 124;
+  solutions.forEach(([title, desc], i) => {
+    const py = 468 + i * 172;
     ctx.fillStyle = "#FFFFFF";
-    roundRect(ctx, 870, py, 616, 102, 16);
+    roundRect(ctx, 1108, py, 804, 142, 20);
     ctx.fill();
-    ctx.strokeStyle = "#E2E8F0";
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = "#080F1C";
-    ctx.font = "700 22px system-ui, sans-serif";
-    ctx.fillText(title, 898, py + 42);
-    ctx.fillStyle = "#475569";
-    ctx.font = "400 18px system-ui, sans-serif";
-    ctx.fillText(sub, 898, py + 76);
+    ctx.font = "800 33px system-ui, sans-serif";
+    ctx.fillText(title, 1146, py + 58);
+    ctx.fillStyle = "#334155";
+    ctx.font = "500 26px system-ui, sans-serif";
+    ctx.fillText(desc, 1146, py + 106);
   });
 }
 
@@ -244,106 +283,95 @@ function drawStage3Features(ctx: CanvasRenderingContext2D, w: number) {
   drawAppNavbar(ctx, w, "CORE FEATURES");
 
   ctx.fillStyle = "#F5B923";
-  ctx.font = "700 16px monospace";
-  ctx.fillText("STAGE 03 • MAIN FEATURES", 72, 154);
+  ctx.font = "800 26px monospace";
+  ctx.fillText("STAGE 03 • MAIN FEATURES", 84, 198);
+
   ctx.fillStyle = "#F5F5F5";
-  ctx.font = "800 46px system-ui, sans-serif";
-  ctx.fillText("Built Around Real Student Needs", 72, 214);
+  ctx.font = "800 62px system-ui, sans-serif";
+  ctx.fillText("Built Around Real Student Needs", 84, 278);
 
   const features = [
-    ["PG & Hostel Discovery", "Structured filters for student stays near campuses"],
-    ["Room & Flat Listings", "Clear rent, room type, and property disclosures"],
-    ["Nearby Mess Options", "Discover daily food & mess plans near accommodations"],
-    ["Trust Passport", "Platform verification & AI image authenticity checks"],
-    ["Real Property Info", "Transparent photos and details before visiting"],
-    ["Visits & Bookings", "Schedule visits, chat directly, and reserve beds"],
+    ["PG & Hostel Discovery", "Search student accommodations near campuses"],
+    ["Rooms & Flat Listings", "Clear rent, room type & transparent info"],
+    ["Nearby Mess Options", "Find daily mess meals close to your stay"],
+    ["Trust Passport", "Verification checks & AI image authenticity"],
+    ["Real Property Info", "Honest photos and disclosures before visits"],
+    ["Visits & Bookings", "Schedule property visits & message directly"],
   ];
 
   features.forEach(([title, desc], idx) => {
     const col = idx % 3;
     const row = Math.floor(idx / 3);
-    const cx = 72 + col * 495;
-    const cy = 276 + row * 316;
+    const cx = 84 + col * 638;
+    const cy = 344 + row * 430;
 
     ctx.fillStyle = "#111C2D";
-    roundRect(ctx, cx, cy, 462, 282, 22);
+    roundRect(ctx, cx, cy, 604, 392, 28);
     ctx.fill();
-    ctx.strokeStyle = idx === 3 ? "#F5B923" : "rgba(57, 139, 255, 0.4)";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = idx === 3 ? "#F5B923" : "#398BFF";
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
     ctx.fillStyle = idx === 3 ? "#F5B923" : "#398BFF";
-    roundRect(ctx, cx + 32, cy + 32, 54, 54, 14);
+    roundRect(ctx, cx + 40, cy + 40, 76, 76, 18);
     ctx.fill();
 
     ctx.fillStyle = "#080F1C";
-    ctx.font = "800 20px monospace";
-    ctx.fillText(`0${idx + 1}`, cx + 46, cy + 66);
+    ctx.font = "800 30px monospace";
+    ctx.fillText(`0${idx + 1}`, cx + 58, cy + 89);
 
     ctx.fillStyle = "#F5F5F5";
-    ctx.font = "700 25px system-ui, sans-serif";
-    ctx.fillText(title, cx + 32, cy + 136);
+    ctx.font = "800 36px system-ui, sans-serif";
+    ctx.fillText(title, cx + 40, cy + 186);
 
-    ctx.fillStyle = "#B7C1CF";
-    ctx.font = "400 19px system-ui, sans-serif";
-    const words = desc.split(" ");
-    let line = "";
-    let lineY = cy + 180;
-    words.forEach((word) => {
-      const test = line ? `${line} ${word}` : word;
-      if (ctx.measureText(test).width > 395) {
-        ctx.fillText(line, cx + 32, lineY);
-        line = word;
-        lineY += 30;
-      } else {
-        line = test;
-      }
-    });
-    if (line) ctx.fillText(line, cx + 32, lineY);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "500 28px system-ui, sans-serif";
+    drawWrappedText(ctx, desc, cx + 40, cy + 246, 524, 42);
   });
 }
 
 function drawStage4Architecture(ctx: CanvasRenderingContext2D, w: number) {
   drawAppNavbar(ctx, w, "ARCHITECTURE");
 
-  ctx.fillStyle = "#398BFF";
-  ctx.font = "700 16px monospace";
-  ctx.fillText("STAGE 04 • TECHNOLOGY ARCHITECTURE", 72, 154);
-  ctx.fillStyle = "#F5F5F5";
-  ctx.font = "800 46px system-ui, sans-serif";
-  ctx.fillText("Backend-First Engineering Stack", 72, 214);
+  ctx.fillStyle = "#7EB6FF";
+  ctx.font = "800 26px monospace";
+  ctx.fillText("STAGE 04 • TECHNOLOGY ARCHITECTURE", 84, 198);
 
-  const nodes = [
-    ["Next.js Frontend", "App Router UI, search views & responsive client state", "#398BFF"],
+  ctx.fillStyle = "#F5F5F5";
+  ctx.font = "800 62px system-ui, sans-serif";
+  ctx.fillText("Backend-First Full Stack System", 84, 278);
+
+  const layers = [
+    ["Next.js Frontend", "App Router UI, search filtering & responsive dashboards", "#398BFF"],
     ["NestJS REST APIs", "Modular controllers, services, DTO validation & guards", "#F5B923"],
-    ["MongoDB Database", "Persistent schemas for stays, mess listings & bookings", "#47A248"],
-    ["Redis Bed Holds", "TTL-backed temporary bed locks preventing race conditions", "#F5B923"],
-    ["Role Auth Flows", "JWT-based auth & multi-role access permissions", "#398BFF"],
+    ["MongoDB Database", "Persistent schemas for stays, mess plans & bookings", "#47A248"],
+    ["Redis Bed Holds", "TTL-backed temporary bed holds preventing double booking", "#F5B923"],
+    ["Role-Based Auth", "Dedicated flows for Student, Property Owner & Mess Partner", "#398BFF"],
   ];
 
-  nodes.forEach(([title, sub, color], idx) => {
-    const ny = 276 + idx * 126;
+  layers.forEach(([title, sub, color], idx) => {
+    const ny = 340 + idx * 174;
     ctx.fillStyle = "#111C2D";
-    roundRect(ctx, 72, ny, 1456, 104, 20);
+    roundRect(ctx, 84, ny, 1880, 146, 24);
     ctx.fill();
-    ctx.strokeStyle = "rgba(183, 193, 207, 0.22)";
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(183, 193, 207, 0.3)";
+    ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.fillStyle = color;
-    roundRect(ctx, 102, ny + 26, 52, 52, 12);
+    roundRect(ctx, 124, ny + 34, 78, 78, 18);
     ctx.fill();
     ctx.fillStyle = "#080F1C";
-    ctx.font = "800 18px monospace";
-    ctx.fillText(`L${idx + 1}`, 116, ny + 58);
+    ctx.font = "800 28px monospace";
+    ctx.fillText(`L${idx + 1}`, 144, ny + 83);
 
     ctx.fillStyle = "#F5F5F5";
-    ctx.font = "700 26px system-ui, sans-serif";
-    ctx.fillText(title, 184, ny + 48);
+    ctx.font = "800 36px system-ui, sans-serif";
+    ctx.fillText(title, 242, ny + 66);
 
-    ctx.fillStyle = "#B7C1CF";
-    ctx.font = "400 20px system-ui, sans-serif";
-    ctx.fillText(sub, 184, ny + 82);
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "500 28px system-ui, sans-serif";
+    ctx.fillText(sub, 242, ny + 114);
   });
 }
 
@@ -351,138 +379,154 @@ function drawStage5Experience(ctx: CanvasRenderingContext2D, w: number) {
   drawAppNavbar(ctx, w, "3 USER ROLES");
 
   ctx.fillStyle = "#F5B923";
-  ctx.font = "700 16px monospace";
-  ctx.fillText("STAGE 05 • USER EXPERIENCE", 72, 154);
+  ctx.font = "800 26px monospace";
+  ctx.fillText("STAGE 05 • USER EXPERIENCE", 84, 198);
+
   ctx.fillStyle = "#F5F5F5";
-  ctx.font = "800 46px system-ui, sans-serif";
-  ctx.fillText("Dedicated Workflows for Every Participant", 72, 214);
+  ctx.font = "800 62px system-ui, sans-serif";
+  ctx.fillText("Dedicated Workflows for Each Role", 84, 278);
 
   const roles = [
     [
       "STUDENT",
       "Discovery & Booking",
-      ["Search verified PGs, hostels & flats", "Explore nearby mess & meal plans", "Schedule visits & message owners", "Hold beds safely during booking"],
+      [
+        "Search verified PGs & hostels",
+        "Explore nearby mess food",
+        "Schedule visits & chat",
+        "Reserve beds securely",
+      ],
       "#398BFF",
     ],
     [
-      "PROPERTY OWNER",
+      "OWNER",
       "Listings & Verification",
-      ["Publish real property photos & pricing", "Complete Trust Passport verification", "Respond to student visit requests", "Manage room & bed occupancy"],
+      [
+        "Publish real room photos",
+        "Complete Trust Passport",
+        "Review visit bookings",
+        "Manage bed availability",
+      ],
       "#F5B923",
     ],
     [
       "MESS PARTNER",
-      "Food & Meal Plans",
-      ["List nearby student mess services", "Share daily meal details & timings", "Reach students relocating nearby", "Coordinate transparent mess plans"],
+      "Meals & Discovery",
+      [
+        "List nearby mess facilities",
+        "Share daily meal plans",
+        "Connect with students",
+        "Keep menu info clear",
+      ],
       "#5FA04E",
     ],
   ] as const;
 
   roles.forEach(([badge, title, items, accent], idx) => {
-    const rx = 72 + idx * 498;
+    const rx = 84 + idx * 638;
     ctx.fillStyle = "#111C2D";
-    roundRect(ctx, rx, 276, 462, 624, 24);
+    roundRect(ctx, rx, 344, 604, 856, 30);
     ctx.fill();
     ctx.strokeStyle = accent;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3;
     ctx.stroke();
 
     ctx.fillStyle = accent;
-    roundRect(ctx, rx + 32, 314, 196, 38, 19);
+    roundRect(ctx, rx + 40, 390, 290, 54, 27);
     ctx.fill();
     ctx.fillStyle = "#080F1C";
-    ctx.font = "800 15px monospace";
-    ctx.fillText(badge, rx + 52, 339);
+    ctx.font = "800 24px monospace";
+    ctx.fillText(badge, rx + 70, 426);
 
     ctx.fillStyle = "#F5F5F5";
-    ctx.font = "700 28px system-ui, sans-serif";
-    ctx.fillText(title, rx + 32, 404);
+    ctx.font = "800 40px system-ui, sans-serif";
+    ctx.fillText(title, rx + 40, 514);
 
     items.forEach((item, j) => {
-      const iy = 458 + j * 102;
+      const iy = 576 + j * 144;
       ctx.fillStyle = "#172B46";
-      roundRect(ctx, rx + 32, iy, 398, 82, 14);
+      roundRect(ctx, rx + 40, iy, 524, 114, 18);
       ctx.fill();
       ctx.fillStyle = "#F5F5F5";
-      ctx.font = "500 18px system-ui, sans-serif";
-      ctx.fillText(item, rx + 54, iy + 48);
+      ctx.font = "600 28px system-ui, sans-serif";
+      ctx.fillText(item, rx + 70, iy + 68);
     });
   });
 }
 
 function drawStage6Final(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  drawAppNavbar(ctx, w, "LIVE DEPLOYMENT");
+  drawAppNavbar(ctx, w, "LIVE PLATFORM");
 
-  const glow = ctx.createRadialGradient(w * 0.5, h * 0.55, 20, w * 0.5, h * 0.55, 700);
-  glow.addColorStop(0, "rgba(245, 185, 35, 0.2)");
-  glow.addColorStop(0.55, "rgba(57, 139, 255, 0.14)");
+  const glow = ctx.createRadialGradient(w * 0.5, h * 0.55, 30, w * 0.5, h * 0.55, 860);
+  glow.addColorStop(0, "rgba(245, 185, 35, 0.22)");
+  glow.addColorStop(0.55, "rgba(57, 139, 255, 0.16)");
   glow.addColorStop(1, "rgba(8, 15, 28, 0)");
   ctx.fillStyle = glow;
-  ctx.fillRect(0, 86, w, h - 86);
+  ctx.fillRect(0, 118, w, h - 118);
 
   ctx.fillStyle = "#F5B923";
-  ctx.font = "700 17px monospace";
-  ctx.fillText("STAGE 06 • FINAL PROJECT PRESENTATION", 72, 166);
+  ctx.font = "800 26px monospace";
+  ctx.fillText("STAGE 06 • FINAL PROJECT PRESENTATION", 84, 212);
 
   ctx.fillStyle = "#F5F5F5";
-  ctx.font = "800 62px system-ui, sans-serif";
-  ctx.fillText("Apna Ghar — Har Shehar Apna Ghar", 72, 246);
+  ctx.font = "800 76px system-ui, sans-serif";
+  ctx.fillText("Apna Ghar — Har Shehar Apna Ghar", 84, 314);
 
-  ctx.fillStyle = "#B7C1CF";
-  ctx.font = "400 24px system-ui, sans-serif";
+  ctx.fillStyle = "#E2E8F0";
+  ctx.font = "500 32px system-ui, sans-serif";
   ctx.fillText(
-    "Full stack student accommodation & nearby mess platform engineered by Krishna Singh.",
-    72,
-    304
+    "Full stack student stay & food discovery platform by Krishna Singh.",
+    84,
+    384
   );
 
   ctx.fillStyle = "#F5F5F5";
-  roundRect(ctx, 72, 372, 1456, 360, 28);
+  roundRect(ctx, 84, 464, 1880, 496, 34);
   ctx.fill();
 
   ctx.fillStyle = "#080F1C";
-  ctx.font = "800 30px system-ui, sans-serif";
-  ctx.fillText("Production Stack & Deployed Capabilities", 120, 442);
+  ctx.font = "800 40px system-ui, sans-serif";
+  ctx.fillText("Deployed Technology Stack", 142, 548);
 
   const stack = [
     "Next.js Frontend",
-    "NestJS Modular Backend",
-    "MongoDB Schemas",
-    "Redis Temporary Holds",
+    "NestJS Modular API",
+    "MongoDB Database",
+    "Redis Bed Holds",
     "Trust Passport",
     "Multi-Role Auth",
   ];
   stack.forEach((s, idx) => {
     const col = idx % 3;
     const row = Math.floor(idx / 3);
-    const sx = 120 + col * 462;
-    const sy = 486 + row * 102;
+    const sx = 142 + col * 594;
+    const sy = 602 + row * 148;
     ctx.fillStyle = "#111C2D";
-    roundRect(ctx, sx, sy, 434, 78, 16);
+    roundRect(ctx, sx, sy, 560, 116, 20);
     ctx.fill();
     ctx.fillStyle = "#F5B923";
     ctx.beginPath();
-    ctx.arc(sx + 32, sy + 39, 7, 0, Math.PI * 2);
+    ctx.arc(sx + 44, sy + 58, 10, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#F5F5F5";
-    ctx.font = "600 21px system-ui, sans-serif";
-    ctx.fillText(s, sx + 56, sy + 46);
+    ctx.font = "700 32px system-ui, sans-serif";
+    ctx.fillText(s, sx + 78, sy + 70);
   });
 
   ctx.fillStyle = "#F5B923";
-  roundRect(ctx, 72, 782, 470, 74, 37);
+  roundRect(ctx, 84, 1030, 680, 104, 52);
   ctx.fill();
   ctx.fillStyle = "#080F1C";
-  ctx.font = "800 22px monospace";
-  ctx.fillText("apna-ghar-xgqu.vercel.app", 122, 827);
+  ctx.font = "800 32px monospace";
+  ctx.fillText("apna-ghar-xgqu.vercel.app", 150, 1094);
 }
 
 export function drawApnaGharStageCanvas(
   canvas: HTMLCanvasElement,
   stageIndex: number
 ) {
-  const w = 1600;
-  const h = 1000;
+  const w = 2048;
+  const h = 1280;
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d");
