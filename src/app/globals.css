@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg-obsidian: #080f1c;
+  --bg-charcoal: #111c2d;
+  --bg-navy: #172b46;
+  --accent-gold: #f5b923;
+  --accent-blue: #398bff;
+  --text-primary: #f5f5f5;
+  --text-secondary: #b7c1cf;
+  --surface-contrast: #f5f5f5;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+    background-color: var(--bg-obsidian);
+    color: var(--text-primary);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--bg-obsidian);
+    color: var(--text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: rgba(245, 185, 35, 0.28);
+    color: #ffffff;
+  }
+
+  :where(a:any-link, button, input, textarea, [tabindex]):focus-visible {
+    outline: 2.5px solid #f5b923;
+    outline-offset: 3px;
+  }
+}
+
+/* Subtle atmospheric gradients framing the 3D world */
+.world-atmosphere {
+  background-image:
+    radial-gradient(60% 45% at 76% 18%, rgba(57, 139, 255, 0.12) 0%, rgba(8, 15, 28, 0) 70%),
+    radial-gradient(50% 40% at 20% 24%, rgba(245, 185, 35, 0.08) 0%, rgba(8, 15, 28, 0) 68%),
+    linear-gradient(180deg, rgba(8, 15, 28, 0.25) 0%, rgba(17, 28, 45, 0.35) 50%, rgba(8, 15, 28, 0.55) 100%);
+}
+
+/* Subtle architectural grid floor overlay */
+.hairline-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(183, 193, 207, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(183, 193, 207, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.section-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(57, 139, 255, 0.25) 25%,
+    rgba(245, 185, 35, 0.5) 50%,
+    rgba(57, 139, 255, 0.25) 75%,
+    transparent 100%
+  );
+}
+
+/* Native CSS Scroll-Driven progress bar for supported browsers */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes scroll-progress-grow {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .native-scroll-progress {
+      transform-origin: 0 50%;
+      animation: scroll-progress-grow auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* High contrast / Forced Colors Mode resilience */
+@media (forced-colors: active) {
+  .section-divider {
+    background: CanvasText;
+  }
+}

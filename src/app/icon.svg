@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#080F1C" />
+  <rect x="2" y="2" width="60" height="60" rx="12" stroke="#F5B923" strokeOpacity="0.85" strokeWidth="2.2" />
+  <circle cx="52" cy="12" r="3" fill="#398BFF" />
+  <text
+    x="50%"
+    y="54%"
+    textAnchor="middle"
+    dominantBaseline="middle"
+    fill="#F5F5F5"
+    fontFamily="system-ui, -apple-system, sans-serif"
+    fontSize="26"
+    fontWeight="700"
+    letterSpacing="-1"
+  >
+    KS
+  </text>
+</svg>
